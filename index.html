@@ -32,7 +32,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-h
 .progress-track{flex:1;height:3px;background:#E5E3DC;border-radius:99px;overflow:hidden}
 .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width 0.4s ease}
 .progress-label{font-size:12px;color:var(--ink3);white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
-.q-instruction{font-size:13px;color:var(--ink3);margin-bottom:1.25rem;padding:10px 14px;background:var(--bg);border-radius:10px}
+.q-instruction{font-size:13px;color:var(--ink2);margin-bottom:1.25rem;padding:10px 14px;background:var(--bg);border-radius:10px}
 .words-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.75rem}
 .word-card{background:var(--bg);border:1.5px solid transparent;border-radius:var(--radius);padding:18px 14px;cursor:pointer;transition:all 0.15s ease;text-align:center;font-family:'Outfit',sans-serif;outline:none;width:100%}
 .word-card:hover{border-color:rgba(0,0,0,0.15);background:#ECEAE3}
@@ -107,64 +107,56 @@ const t={
   en:{
     brandSub:'Understand how you think, communicate, and lead.',
     brandMeta:'24 questions · 5 minutes',
-    instruction:'Select the word that best describes you now.',
-    back:'← Back',
-    next:'Next →',
-    seeResults:'See my results →',
-    yourProfile:'Your DISC Profile',
-    basedOn:'Based on your 24 responses',
-    yourScores:'Your Scores',
-    yourInsights:'Your Profile Insights',
+    instruction:'Select the word that best describes you now. Go with your first instinct.',
+    back:'← Back',next:'Next →',seeResults:'See my results →',
+    yourProfile:'Your DISC Profile',basedOn:'Based on your 24 responses',
+    yourScores:'Your Scores',yourInsights:'Your Profile Insights',
     retake:'← Retake assessment',
     footer:'Based on the DISC Behavioural Model · © Basic DISC Self-Assessment',
     selected:'✓ selected',
-    blendMsg:(names)=>`You have a <strong>blended profile</strong> — your ${names} scores are equal. This means you naturally draw on strengths from both styles depending on the situation. Read both descriptions below for a fuller picture of how you show up.`,
+    blendMsg:(n)=>`You have a <strong>blended profile</strong> — your ${n} scores are equal. This means you naturally draw on strengths from both styles depending on the situation. Read both descriptions below for a fuller picture of how you show up.`,
     sections:{communication:'Communication Style',strengths:'Strengths',workPrefs:'Work Preferences',motivations:'Motivations',blindSpots:'Possible Blind Spots',growth:'Growth Suggestions',collab:'Collaboration Tips'}
   },
   bm:{
     brandSub:'Fahami cara anda berfikir, berkomunikasi, dan memimpin.',
     brandMeta:'24 soalan · 5 minit',
-    instruction:'Pilih perkataan yang paling menggambarkan diri anda sekarang.',
-    back:'← Kembali',
-    next:'Seterusnya →',
-    seeResults:'Lihat keputusan saya →',
-    yourProfile:'Profil DISC Anda',
-    basedOn:'Berdasarkan 24 jawapan anda',
-    yourScores:'Skor Anda',
-    yourInsights:'Analisis Profil Anda',
+    instruction:'Pilih perkataan yang paling menggambarkan diri anda sekarang. Ikut gerak hati anda.',
+    back:'← Kembali',next:'Seterusnya →',seeResults:'Lihat keputusan saya →',
+    yourProfile:'Profil DISC Anda',basedOn:'Berdasarkan 24 jawapan anda',
+    yourScores:'Skor Anda',yourInsights:'Analisis Profil Anda',
     retake:'← Ulang semula',
     footer:'Berdasarkan Model Tingkah Laku DISC · © Basic DISC Self-Assessment',
     selected:'✓ dipilih',
-    blendMsg:(names)=>`Anda mempunyai <strong>profil gabungan</strong> — skor ${names} anda adalah sama. Ini bermakna anda secara semula jadi menggunakan kekuatan kedua-dua gaya bergantung kepada situasi. Baca kedua-dua penerangan di bawah untuk gambaran yang lebih lengkap tentang diri anda.`,
+    blendMsg:(n)=>`Anda mempunyai <strong>profil gabungan</strong> — skor ${n} anda adalah sama. Ini bermakna anda secara semula jadi menggunakan kekuatan kedua-dua gaya bergantung kepada situasi. Baca kedua-dua penerangan di bawah untuk gambaran yang lebih lengkap tentang diri anda.`,
     sections:{communication:'Gaya Komunikasi',strengths:'Kekuatan',workPrefs:'Keutamaan Kerja',motivations:'Motivasi',blindSpots:'Titik Buta Yang Mungkin',growth:'Cadangan Pertumbuhan',collab:'Tips Kolaborasi'}
   }
 };
 
 const questions=[
-  {en:['Restrained','Forceful','Careful','Expressive'],            bm:['Menahan diri','Tegas','Berhati-hati','Ekspresif']},
-  {en:['Pioneering','Correct','Exciting','Satisfied'],             bm:['Perintis','Tepat','Menarik','Berpuas hati']},
-  {en:['Willing','Animated','Bold','Precise'],                     bm:['Sanggup','Bersemangat','Berani','Teliti']},
-  {en:['Argumentative','Doubting','Indecisive','Unpredictable'],   bm:['Suka berdebat','Ragu-ragu','Tidak tegas','Tidak menentu']},
-  {en:['Respectful','Out-going','Patient','Daring'],               bm:['Menghormati','Peramah','Sabar','Berani mencuba']},
-  {en:['Persuasive','Self-reliant','Logical','Gentle'],            bm:['Persuasif','Berdikari','Logik','Lembut']},
-  {en:['Cautious','Even-tempered','Decisive','Life-of-the-party'], bm:['Berwaspada','Stabil emosi','Tegas membuat keputusan','Penyeri majlis']},
-  {en:['Popular','Assertive','Perfectionist','Generous'],          bm:['Popular','Lantang','Perfeksionis','Pemurah']},
-  {en:['Colorful','Modest','Easy-going','Unyielding'],             bm:['Bersemarak','Merendah diri','Mudah mesra','Tidak berganjak']},
-  {en:['Systematic','Optimistic','Persistent','Accommodating'],    bm:['Sistematik','Optimistik','Gigih','Bertolak ansur']},
-  {en:['Relentless','Humble','Neighborly','Talkative'],            bm:['Tidak putus asa','Rendah hati','Mesra jiran','Suka bercakap']},
-  {en:['Friendly','Observant','Playful','Strong-willed'],          bm:['Mesra','Pemerhatian tajam','Suka bergurau','Berkemauan kuat']},
-  {en:['Charming','Adventurous','Disciplined','Deliberate'],       bm:['Menawan','Suka berpetualang','Berdisiplin','Berfikir panjang']},
-  {en:['Restrained','Steady','Aggressive','Attractive'],           bm:['Menahan diri','Tenang','Agresif','Menarik perhatian']},
-  {en:['Enthusiastic','Analytical','Sympathetic','Determined'],    bm:['Bersemangat tinggi','Analitikal','Berbelas kasihan','Berazam']},
-  {en:['Commanding','Impulsive','Slow-paced','Critical'],          bm:['Berwibawa','Impulsif','Perlahan','Kritikal']},
-  {en:['Consistent','Force-of-character','Lively','Laid-back'],    bm:['Konsisten','Berkepribadian kuat','Ceria','Selamba']},
-  {en:['Influential','Kind','Independent','Orderly'],              bm:['Berpengaruh','Baik hati','Berdikari','Teratur']},
-  {en:['Idealistic','Popular','Pleasant','Out-spoken'],            bm:['Idealistik','Disukai ramai','Menyenangkan','Berterus terang']},
-  {en:['Impatient','Serious','Procrastinator','Emotional'],        bm:['Tidak sabar','Serius','Suka menangguh','Emosional']},
-  {en:['Competitive','Spontaneous','Loyal','Thoughtful'],          bm:['Kompetitif','Spontan','Setia','Penuh pertimbangan']},
-  {en:['Self-sacrificing','Considerate','Convincing','Courageous'],bm:['Sanggup berkorban','Bertimbang rasa','Meyakinkan','Berani']},
-  {en:['Dependent','Flighty','Stoic','Pushy'],                     bm:['Bergantung pada orang','Tidak fokus','Tabah','Suka memaksa']},
-  {en:['Tolerant','Conventional','Stimulating','Directing'],       bm:['Bertoleransi','Konvensional','Memberi inspirasi','Mengarah']}
+  {en:['Restrained','Forceful','Careful','Expressive'],              bm:['Terkawal','Tegas','Cermat','Ekspresif']},
+  {en:['Pioneering','Correct','Exciting','Satisfied'],               bm:['Peneraju','Betul','Mengujakan','Puas hati']},
+  {en:['Willing','Animated','Bold','Precise'],                       bm:['Rela','Penuh kehidupan','Berani','Tepat']},
+  {en:['Argumentative','Doubting','Indecisive','Unpredictable'],     bm:['Suka berhujah','Ragu-ragu','Tidak tegas','Sukar dijangka']},
+  {en:['Respectful','Out-going','Patient','Daring'],                 bm:['Penuh hormat','Peramah','Sabar','Nekat']},
+  {en:['Persuasive','Self-reliant','Logical','Gentle'],              bm:['Persuasif','Berdikari','Logikal','Lemah lembut']},
+  {en:['Cautious','Even-tempered','Decisive','Life-of-the-party'],   bm:['Berhati-hati','Tenang','Tegas','Penyeri majlis']},
+  {en:['Popular','Assertive','Perfectionist','Generous'],            bm:['Disukai ramai','Asertif','Perfeksionis','Pemurah']},
+  {en:['Colorful','Modest','Easy-going','Unyielding'],               bm:['Berwarna-warni','Rendah diri','Santai','Teguh pendirian']},
+  {en:['Systematic','Optimistic','Persistent','Accommodating'],      bm:['Sistematik','Optimistik','Gigih','Bertolak ansur']},
+  {en:['Relentless','Humble','Neighborly','Talkative'],              bm:['Tidak putus asa','Rendah hati','Mesra','Suka bercakap']},
+  {en:['Friendly','Observant','Playful','Strong-willed'],            bm:['Mesra','Tajam pemerhatian','Suka bergurau','Kuat kemahuan']},
+  {en:['Charming','Adventurous','Disciplined','Deliberate'],         bm:['Menawan','Berani mengambil risiko','Berdisiplin','Penuh pertimbangan']},
+  {en:['Restrained','Steady','Aggressive','Attractive'],             bm:['Terkawal','Mantap','Agresif','Menarik']},
+  {en:['Enthusiastic','Analytical','Sympathetic','Determined'],      bm:['Bersemangat','Analitikal','Bersimpati','Bertekad']},
+  {en:['Commanding','Impulsive','Slow-paced','Critical'],            bm:['Berwibawa','Impulsif','Tidak terburu-buru','Kritikal']},
+  {en:['Consistent','Force-of-character','Lively','Laid-back'],      bm:['Konsisten','Keperibadian yang kuat','Lincah','Selamba']},
+  {en:['Influential','Kind','Independent','Orderly'],                bm:['Berpengaruh','Baik hati','Berdikari','Teratur']},
+  {en:['Idealistic','Popular','Pleasant','Out-spoken'],              bm:['Idealistik','Popular','Menyenangkan','Berterus terang']},
+  {en:['Impatient','Serious','Procrastinator','Emotional'],          bm:['Tidak sabar','Serius','Suka menangguh','Emosional']},
+  {en:['Competitive','Spontaneous','Loyal','Thoughtful'],            bm:['Kompetitif','Spontan','Setia','Prihatin']},
+  {en:['Self-sacrificing','Considerate','Convincing','Courageous'],  bm:['Sanggup berkorban','Bertimbang rasa','Meyakinkan','Tabah']},
+  {en:['Dependent','Flighty','Stoic','Pushy'],                       bm:['Bergantung kepada orang lain','Pendirian tidak tetap','Kental','Mendesak']},
+  {en:['Tolerant','Conventional','Stimulating','Directing'],         bm:['Bertoleransi','Konvensional','Merangsang','Mengarah']}
 ];
 
 const scoring=[
@@ -332,7 +324,6 @@ function showResults(){
     if(ans===null)return;
     profiles.forEach((p,pi)=>{if(scoring[i][pi]===ans)scores[p]++;});
   });
-
   const maxScore=Math.max(...Object.values(scores));
   const topProfiles=profiles.filter(p=>scores[p]===maxScore);
   const isBlend=topProfiles.length>1;
@@ -409,7 +400,6 @@ function restart(){
   answers=Array(24).fill(null);
   render();
 }
-
 render();
 </script>
 </body>
