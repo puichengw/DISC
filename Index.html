@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DISC Profile Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1C1C1E;
+  --ink2:#48484A;
+  --ink3:#8E8E93;
+  --bg:#F5F4EF;
+  --surface:#FFFFFF;
+  --border:rgba(0,0,0,0.09);
+  --accent:#2C2C54;
+  --accent-light:#EEEEF6;
+  --radius:14px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center;padding:2.5rem 1rem 4rem}
+.container{width:100%;max-width:580px}
+.brand{text-align:center;margin-bottom:2rem;padding-top:1rem}
+.brand h1{font-family:'Playfair Display',serif;font-size:42px;font-weight:400;letter-spacing:-0.5px;color:var(--ink);margin-bottom:10px;line-height:1.1}
+.brand-sub{font-size:15px;color:var(--ink2);line-height:1.6;margin-bottom:6px}
+.brand-meta{font-size:12px;color:var(--ink3);letter-spacing:0.08em;text-transform:uppercase}
+.lang-toggle{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:4px;gap:2px;margin-top:1rem}
+.lang-btn{padding:6px 18px;border-radius:99px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--ink3);font-family:'Outfit',sans-serif;transition:all 0.2s}
+.lang-btn.active{background:var(--accent);color:#fff}
+.card{background:var(--surface);border-radius:20px;border:1px solid var(--border);padding:2rem;box-shadow:0 2px 16px rgba(0,0,0,0.04)}
+.progress-row{display:flex;align-items:center;gap:12px;margin-bottom:1.75rem}
+.progress-track{flex:1;height:3px;background:#E5E3DC;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width 0.4s ease}
+.progress-label{font-size:12px;color:var(--ink3);white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
+.q-instruction{font-size:13px;color:var(--ink2);margin-bottom:1.25rem;padding:10px 14px;background:var(--bg);border-radius:10px}
+.words-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.75rem}
+.word-card{background:var(--bg);border:1.5px solid transparent;border-radius:var(--radius);padding:18px 14px;cursor:pointer;transition:all 0.15s ease;text-align:center;font-family:'Outfit',sans-serif;outline:none;width:100%}
+.word-card:hover{border-color:rgba(0,0,0,0.15);background:#ECEAE3}
+.word-card.selected{background:var(--accent-light);border-color:var(--accent)}
+.word-card .word{font-size:15px;font-weight:500;color:var(--ink);line-height:1.3}
+.word-card.selected .word{color:var(--accent)}
+.word-card .tick{display:none;font-size:11px;color:var(--accent);font-weight:500;margin-top:5px}
+.word-card.selected .tick{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px}
+.btn{padding:12px 24px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);font-family:'Outfit',sans-serif;transition:all 0.15s}
+.btn:hover:not(:disabled){background:#ECEAE3}
+.btn:disabled{opacity:0.3;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);flex:1}
+.btn.primary:hover:not(:disabled){background:#1a1a3e}
+.result-header{text-align:center;margin-bottom:2rem}
+.result-header h2{font-family:'Playfair Display',serif;font-size:32px;font-weight:400;margin-bottom:6px;color:var(--ink)}
+.result-header p{font-size:14px;color:var(--ink3)}
+.dominant-block{border-radius:18px;padding:2rem;margin-bottom:1.5rem;text-align:center}
+.dominant-letter{font-family:'Playfair Display',serif;font-size:72px;font-weight:400;line-height:1;margin-bottom:6px}
+.dominant-name{font-size:20px;font-weight:500;margin-bottom:4px}
+.dominant-tagline{font-size:13px;opacity:0.8;margin-bottom:12px;font-style:italic}
+.dominant-desc{font-size:14px;line-height:1.7;opacity:0.9}
+.scores-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.score-card{background:var(--bg);border-radius:12px;padding:14px;border:1.5px solid transparent}
+.score-card.is-dominant{border-color:currentColor}
+.score-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.score-label{font-size:13px;font-weight:500;color:var(--ink)}
+.score-num{font-size:20px;font-weight:500}
+.score-bar-bg{height:4px;background:rgba(0,0,0,0.08);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.score-bar-fill{height:100%;border-radius:99px;transition:width 0.8s ease}
+.score-subdesc{font-size:11px;color:var(--ink3);line-height:1.4}
+.interp-section{margin-bottom:1.25rem}
+.interp-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.interp-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.interp-body{font-size:14px;color:var(--ink2);line-height:1.75}
+.blend-box{background:var(--accent-light);border-radius:12px;padding:14px 16px;margin-bottom:1.5rem;font-size:13px;color:var(--accent);line-height:1.6}
+.retake-btn{width:100%;margin-top:1rem;text-align:center;padding:13px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--ink3);font-family:'Outfit',sans-serif;transition:all 0.15s}
+.retake-btn:hover{background:#ECEAE3;color:var(--ink)}
+.footer{text-align:center;font-size:11px;color:var(--ink3);margin-top:1.5rem;line-height:1.6;letter-spacing:0.03em}
+@media(max-width:480px){
+  .brand h1{font-size:32px}
+  .card{padding:1.25rem}
+  .words-grid{gap:8px}
+  .word-card{padding:14px 10px}
+  .word-card .word{font-size:13px}
+  .dominant-letter{font-size:56px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="brand">
+    <h1>DISC Profile</h1>
+    <div class="brand-sub" id="brand-sub">Understand how you think, communicate, and lead.</div>
+    <div class="brand-meta" id="brand-meta">24 questions · 5 minutes</div>
+    <div><div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('bm')">BM</button>
+    </div></div>
+  </div>
+  <div class="card" id="app"></div>
+  <div class="footer" id="footer">Based on the DISC Behavioural Model · © Basic DISC Self-Assessment</div>
+</div>
+
+<script>
+let lang='en';
+let cur=0;
+let answers=Array(24).fill(null);
+let onResults=false;
+
+const t={
+  en:{
+    brandSub:'Understand how you think, communicate, and lead.',
+    brandMeta:'24 questions · 5 minutes',
+    instruction:'Select the word that best describes you now. Go with your first instinct.',
+    back:'← Back',next:'Next →',seeResults:'See my results →',
+    yourProfile:'Your DISC Profile',basedOn:'Based on your 24 responses',
+    yourScores:'Your Scores',yourInsights:'Your Profile Insights',
+    retake:'← Retake assessment',
+    footer:'Based on the DISC Behavioural Model · © Basic DISC Self-Assessment',
+    selected:'✓ selected',
+    blendMsg:(n)=>`You have a <strong>blended profile</strong> — your ${n} scores are equal. This means you naturally draw on strengths from both styles depending on the situation. Read both descriptions below for a fuller picture of how you show up.`,
+    sections:{communication:'Communication Style',strengths:'Strengths',workPrefs:'Work Preferences',motivations:'Motivations',blindSpots:'Possible Blind Spots',growth:'Growth Suggestions',collab:'Collaboration Tips'}
+  },
+  bm:{
+    brandSub:'Fahami cara anda berfikir, berkomunikasi, dan memimpin.',
+    brandMeta:'24 soalan · 5 minit',
+    instruction:'Pilih perkataan yang paling menggambarkan diri anda sekarang. Ikut gerak hati anda.',
+    back:'← Kembali',next:'Seterusnya →',seeResults:'Lihat keputusan saya →',
+    yourProfile:'Profil DISC Anda',basedOn:'Berdasarkan 24 jawapan anda',
+    yourScores:'Skor Anda',yourInsights:'Analisis Profil Anda',
+    retake:'← Ulang semula',
+    footer:'Berdasarkan Model Tingkah Laku DISC · © Basic DISC Self-Assessment',
+    selected:'✓ dipilih',
+    blendMsg:(n)=>`Anda mempunyai <strong>profil gabungan</strong> — skor ${n} anda adalah sama. Ini bermakna anda secara semula jadi menggunakan kekuatan kedua-dua gaya bergantung kepada situasi. Baca kedua-dua penerangan di bawah untuk gambaran yang lebih lengkap tentang diri anda.`,
+    sections:{communication:'Gaya Komunikasi',strengths:'Kekuatan',workPrefs:'Keutamaan Kerja',motivations:'Motivasi',blindSpots:'Titik Buta Yang Mungkin',growth:'Cadangan Pertumbuhan',collab:'Tips Kolaborasi'}
+  }
+};
+
+const questions=[
+  {en:['Restrained','Forceful','Careful','Expressive'],              bm:['Terkawal','Tegas','Cermat','Ekspresif']},
+  {en:['Pioneering','Correct','Exciting','Satisfied'],               bm:['Peneraju','Betul','Mengujakan','Puas hati']},
+  {en:['Willing','Animated','Bold','Precise'],                       bm:['Rela','Penuh kehidupan','Berani','Tepat']},
+  {en:['Argumentative','Doubting','Indecisive','Unpredictable'],     bm:['Suka berhujah','Ragu-ragu','Tidak tegas','Sukar dijangka']},
+  {en:['Respectful','Out-going','Patient','Daring'],                 bm:['Penuh hormat','Peramah','Sabar','Nekat']},
+  {en:['Persuasive','Self-reliant','Logical','Gentle'],              bm:['Persuasif','Berdikari','Logikal','Lemah lembut']},
+  {en:['Cautious','Even-tempered','Decisive','Life-of-the-party'],   bm:['Berhati-hati','Tenang','Tegas','Penyeri majlis']},
+  {en:['Popular','Assertive','Perfectionist','Generous'],            bm:['Disukai ramai','Asertif','Perfeksionis','Pemurah']},
+  {en:['Colorful','Modest','Easy-going','Unyielding'],               bm:['Berwarna-warni','Rendah diri','Santai','Teguh pendirian']},
+  {en:['Systematic','Optimistic','Persistent','Accommodating'],      bm:['Sistematik','Optimistik','Gigih','Bertolak ansur']},
+  {en:['Relentless','Humble','Neighborly','Talkative'],              bm:['Tidak putus asa','Rendah hati','Mesra','Suka bercakap']},
+  {en:['Friendly','Observant','Playful','Strong-willed'],            bm:['Mesra','Tajam pemerhatian','Suka bergurau','Kuat kemahuan']},
+  {en:['Charming','Adventurous','Disciplined','Deliberate'],         bm:['Menawan','Berani mengambil risiko','Berdisiplin','Penuh pertimbangan']},
+  {en:['Restrained','Steady','Aggressive','Attractive'],             bm:['Terkawal','Mantap','Agresif','Menarik']},
+  {en:['Enthusiastic','Analytical','Sympathetic','Determined'],      bm:['Bersemangat','Analitikal','Bersimpati','Bertekad']},
+  {en:['Commanding','Impulsive','Slow-paced','Critical'],            bm:['Berwibawa','Impulsif','Tidak terburu-buru','Kritikal']},
+  {en:['Consistent','Force-of-character','Lively','Laid-back'],      bm:['Konsisten','Keperibadian yang kuat','Lincah','Selamba']},
+  {en:['Influential','Kind','Independent','Orderly'],                bm:['Berpengaruh','Baik hati','Berdikari','Teratur']},
+  {en:['Idealistic','Popular','Pleasant','Out-spoken'],              bm:['Idealistik','Popular','Menyenangkan','Berterus terang']},
+  {en:['Impatient','Serious','Procrastinator','Emotional'],          bm:['Tidak sabar','Serius','Suka menangguh','Emosional']},
+  {en:['Competitive','Spontaneous','Loyal','Thoughtful'],            bm:['Kompetitif','Spontan','Setia','Prihatin']},
+  {en:['Self-sacrificing','Considerate','Convincing','Courageous'],  bm:['Sanggup berkorban','Bertimbang rasa','Meyakinkan','Tabah']},
+  {en:['Dependent','Flighty','Stoic','Pushy'],                       bm:['Bergantung kepada orang lain','Pendirian tidak tetap','Kental','Mendesak']},
+  {en:['Tolerant','Conventional','Stimulating','Directing'],         bm:['Bertoleransi','Konvensional','Merangsang','Mengarah']}
+];
+
+const scoring=[
+  [1,3,0,2],[0,2,3,1],[2,1,0,3],[0,3,2,1],[3,1,2,0],
+  [1,0,3,2],[2,3,1,0],[1,0,3,2],[3,0,2,1],[2,1,3,0],
+  [0,3,2,1],[3,2,0,1],[1,0,3,2],[2,3,1,0],[3,0,2,1],
+  [0,1,2,3],[1,2,3,0],[2,0,1,3],[3,1,2,0],[0,3,2,1],
+  [0,1,2,3],[3,2,1,0],[3,1,0,2],[3,2,0,1]
+];
+
+const discInfo={
+  D:{
+    name:'Dominance',nameBm:'Dominan',
+    color:'#C0392B',light:'#FDECEA',
+    tagline:{en:'Driven by results. Energised by challenge.',bm:'Didorong oleh hasil. Bersemangat dengan cabaran.'},
+    pace:{en:'Faster paced, task-oriented',bm:'Pantas, berorientasikan tugas'},
+    content:{
+      en:{
+        communication:'Direct and to the point. You prefer concise, bottom-line conversations and dislike lengthy explanations or small talk.',
+        strengths:'Natural leader, decisive under pressure, confident, competitive, and highly focused on achieving goals.',
+        workPrefs:'Fast-paced environments where you can take charge, make decisions, and see tangible outcomes.',
+        motivations:'Challenges, authority, freedom from routine supervision, opportunities to lead, and achieving measurable results.',
+        blindSpots:'Can come across as blunt or impatient. May overlook others\' feelings or rush decisions without enough input.',
+        growth:'Practise active listening. Slow down to consider the impact of your decisions on others before acting.',
+        collab:'Be direct with them — no fluff. Give them autonomy and focus on outcomes, not process.'
+      },
+      bm:{
+        communication:'Terus terang dan tepat. Anda lebih suka perbualan yang ringkas dan fokus kepada inti pati, tidak suka penjelasan panjang atau perbualan kosong.',
+        strengths:'Pemimpin semula jadi, tegas dalam membuat keputusan di bawah tekanan, yakin diri, kompetitif, dan sangat fokus untuk mencapai matlamat.',
+        workPrefs:'Persekitaran yang pantas di mana anda boleh mengambil alih, membuat keputusan, dan melihat hasil yang nyata.',
+        motivations:'Cabaran, autoriti, kebebasan daripada pengawasan rutin, peluang untuk memimpin, dan mencapai hasil yang boleh diukur.',
+        blindSpots:'Boleh kelihatan kasar atau tidak sabar. Mungkin mengabaikan perasaan orang lain atau terburu-buru membuat keputusan tanpa maklumat yang cukup.',
+        growth:'Amalkan mendengar secara aktif. Ambil masa untuk mempertimbangkan kesan keputusan anda terhadap orang lain sebelum bertindak.',
+        collab:'Berkomunikasi secara terus terang — tanpa berbelit-belit. Berikan mereka autonomi dan fokus kepada hasil, bukan proses.'
+      }
+    }
+  },
+  I:{
+    name:'Influence',nameBm:'Mempengaruhi',
+    color:'#D4890A',light:'#FDF3E3',
+    tagline:{en:'Energised by people. Inspired by possibilities.',bm:'Bersemangat dengan kehadiran orang. Terilham dengan kemungkinan.'},
+    pace:{en:'Faster paced, people-oriented',bm:'Pantas, berorientasikan manusia'},
+    content:{
+      en:{
+        communication:'Expressive, enthusiastic, and warm. You love storytelling, connecting emotionally, and keeping things positive.',
+        strengths:'Naturally persuasive, optimistic, collaborative, and great at inspiring and motivating others.',
+        workPrefs:'Collaborative, social environments with variety and opportunities to express creativity and build relationships.',
+        motivations:'Recognition, social connection, freedom of expression, fun, and being part of an enthusiastic team.',
+        blindSpots:'Can be disorganised, overpromise, or avoid difficult conversations. May lose focus on details and follow-through.',
+        growth:'Build in accountability systems. Practise following through on commitments and giving space for quieter voices.',
+        collab:'Keep it warm and personal. Acknowledge their ideas, involve them socially, and celebrate wins together.'
+      },
+      bm:{
+        communication:'Ekspresif, penuh semangat, dan mesra. Anda suka bercerita, berhubung secara emosional, dan mengekalkan suasana yang positif.',
+        strengths:'Secara semula jadi persuasif, optimistik, suka bekerjasama, dan hebat dalam mengilham dan memotivasikan orang lain.',
+        workPrefs:'Persekitaran kolaboratif dan sosial dengan kepelbagaian serta peluang untuk mengekspresikan kreativiti dan membina hubungan.',
+        motivations:'Pengiktirafan, hubungan sosial, kebebasan berekspresi, keseronokan, dan menjadi sebahagian daripada pasukan yang bersemangat.',
+        blindSpots:'Boleh menjadi tidak teratur, terlalu banyak berjanji, atau mengelak perbualan yang sukar. Mungkin hilang fokus pada butiran dan tindak lanjut.',
+        growth:'Bina sistem akauntabiliti. Amalkan menunaikan komitmen dan berikan ruang kepada suara yang lebih pendiam.',
+        collab:'Kekalkan suasana yang mesra dan peribadi. Akui idea mereka, libatkan mereka secara sosial, dan raikan kejayaan bersama.'
+      }
+    }
+  },
+  S:{
+    name:'Steadiness',nameBm:'Stabil',
+    color:'#2E7D32',light:'#E8F5E9',
+    tagline:{en:'Grounded in loyalty. Powered by consistency.',bm:'Berakar pada kesetiaan. Didorong oleh konsistensi.'},
+    pace:{en:'Slower paced, people-oriented',bm:'Perlahan, berorientasikan manusia'},
+    content:{
+      en:{
+        communication:'Calm, thoughtful, and sincere. You listen deeply and prefer harmony over conflict in conversations.',
+        strengths:'Reliable, patient, empathetic, loyal, and exceptionally good at creating a supportive team environment.',
+        workPrefs:'Stable, predictable environments where you can build deep relationships and contribute consistently over time.',
+        motivations:'Security, sincere appreciation, clear expectations, teamwork, and a sense of belonging.',
+        blindSpots:'May resist change, avoid confrontation, or say yes when you mean no. Can struggle to assert personal needs.',
+        growth:'Practise voicing your opinions confidently. Embrace change as growth, not disruption.',
+        collab:'Be patient and genuine with them. Avoid sudden changes. Show appreciation for their consistent contributions.'
+      },
+      bm:{
+        communication:'Tenang, penuh pertimbangan, dan ikhlas. Anda mendengar dengan penuh perhatian dan lebih suka keharmonian berbanding konflik dalam perbualan.',
+        strengths:'Boleh dipercayai, sabar, empati, setia, dan sangat baik dalam mewujudkan persekitaran pasukan yang menyokong.',
+        workPrefs:'Persekitaran yang stabil dan boleh dijangka di mana anda boleh membina hubungan yang mendalam dan menyumbang secara konsisten dari masa ke masa.',
+        motivations:'Keselamatan, penghargaan yang ikhlas, jangkaan yang jelas, kerja berpasukan, dan rasa kepunyaan.',
+        blindSpots:'Mungkin menentang perubahan, mengelak konfrontasi, atau berkata ya apabila anda bermaksud tidak. Sukar untuk menegaskan keperluan peribadi.',
+        growth:'Amalkan menyuarakan pendapat anda dengan yakin. Terima perubahan sebagai pertumbuhan, bukan gangguan.',
+        collab:'Bersabar dan ikhlas dengan mereka. Elakkan perubahan mendadak. Tunjukkan penghargaan atas sumbangan mereka yang konsisten.'
+      }
+    }
+  },
+  C:{
+    name:'Compliance',nameBm:'Akur',
+    color:'#1A237E',light:'#E8EAF6',
+    tagline:{en:'Anchored in accuracy. Guided by standards.',bm:'Berasaskan ketepatan. Dipandu oleh standard.'},
+    pace:{en:'Slower paced, task-oriented',bm:'Perlahan, berorientasikan tugas'},
+    content:{
+      en:{
+        communication:'Precise, logical, and structured. You prefer well-prepared, fact-based conversations and detailed explanations.',
+        strengths:'Highly analytical, thorough, quality-focused, systematic, and excellent at identifying errors and risks.',
+        workPrefs:'Structured environments with clear standards, time to think deeply, and space to do things properly.',
+        motivations:'Accuracy, quality work, clear expectations, logical systems, and being recognised for expertise.',
+        blindSpots:'Can be overly critical, perfectionistic, or risk-averse. May over-analyse and delay decisions.',
+        growth:'Practise "good enough" thinking. Accept that some decisions benefit from speed over perfection.',
+        collab:'Give them time to prepare. Provide data and logic. Avoid surprises and respect their need for accuracy.'
+      },
+      bm:{
+        communication:'Tepat, logik, dan berstruktur. Anda lebih suka perbualan yang tersedia dengan baik, berasaskan fakta dan penjelasan terperinci.',
+        strengths:'Sangat analitikal, teliti, fokus pada kualiti, sistematik, dan cemerlang dalam mengenal pasti kesilapan dan risiko.',
+        workPrefs:'Persekitaran berstruktur dengan standard yang jelas, masa untuk berfikir secara mendalam, dan ruang untuk melakukan sesuatu dengan betul.',
+        motivations:'Ketepatan, kerja berkualiti, jangkaan yang jelas, sistem yang logik, dan diiktiraf atas kepakaran.',
+        blindSpots:'Boleh terlalu kritikal, perfeksionis, atau mengelak risiko. Mungkin terlalu banyak menganalisis dan melambatkan keputusan.',
+        growth:'Amalkan pemikiran "cukup baik". Terima bahawa sesetengah keputusan mendapat manfaat daripada kelajuan berbanding kesempurnaan.',
+        collab:'Berikan mereka masa untuk bersedia. Sediakan data dan logik. Elakkan kejutan dan hormati keperluan mereka untuk ketepatan.'
+      }
+    }
+  }
+};
+
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.classList.toggle('active',b.textContent.trim()===(l==='en'?'EN':'BM'));
+  });
+  document.getElementById('brand-sub').textContent=t[l].brandSub;
+  document.getElementById('brand-meta').textContent=t[l].brandMeta;
+  document.getElementById('footer').textContent=t[l].footer;
+  if(onResults){showResults();}else{render();}
+}
+
+function render(){
+  const tx=t[lang];
+  const pct=Math.round((cur/24)*100);
+  let html=`
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${cur+1} / 24</div>
+    </div>
+    <div class="q-instruction">${tx.instruction}</div>
+    <div class="words-grid">
+  `;
+  questions[cur][lang].forEach((w,i)=>{
+    const sel=answers[cur]===i;
+    html+=`<button class="word-card${sel?' selected':''}" onclick="pick(${i})">
+      <div class="word">${w}</div>
+      <div class="tick">${tx.selected}</div>
+    </button>`;
+  });
+  html+=`</div>
+    <div class="nav">
+      <button class="btn" onclick="prev()" ${cur===0?'disabled':''}>${tx.back}</button>
+      <button class="btn primary" onclick="next()" ${answers[cur]===null?'disabled':''}>${cur===23?tx.seeResults:tx.next}</button>
+    </div>
+  `;
+  document.getElementById('app').innerHTML=html;
+}
+
+function pick(i){answers[cur]=i;render();}
+function prev(){if(cur>0){cur--;render();}}
+function next(){if(cur<23){cur++;render();}else showResults();}
+
+function showResults(){
+  onResults=true;
+  const scores={D:0,I:0,S:0,C:0};
+  const profiles=['D','I','S','C'];
+  answers.forEach((ans,i)=>{
+    if(ans===null)return;
+    profiles.forEach((p,pi)=>{if(scoring[i][pi]===ans)scores[p]++;});
+  });
+  const maxScore=Math.max(...Object.values(scores));
+  const topProfiles=profiles.filter(p=>scores[p]===maxScore);
+  const isBlend=topProfiles.length>1;
+  const dominant=topProfiles[0];
+  const info=discInfo[dominant];
+  const tx=t[lang];
+
+  let scoreCards='';
+  profiles.forEach(k=>{
+    const ki=discInfo[k];
+    const pct=maxScore>0?Math.round((scores[k]/maxScore)*100):0;
+    const isDom=scores[k]===maxScore;
+    const nameLabel=lang==='en'?`${k} — ${ki.name}`:`${k} — ${ki.nameBm}`;
+    scoreCards+=`<div class="score-card${isDom?' is-dominant':''}" style="color:${ki.color}">
+      <div class="score-top">
+        <div class="score-label" style="color:var(--ink)">${nameLabel}</div>
+        <div class="score-num" style="color:${ki.color}">${scores[k]}</div>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar-fill" style="width:${pct}%;background:${ki.color}"></div></div>
+      <div class="score-subdesc">${ki.pace[lang]}</div>
+    </div>`;
+  });
+
+  let blendHtml='';
+  if(isBlend){
+    const names=topProfiles.map(p=>lang==='en'?discInfo[p].name:discInfo[p].nameBm).join(lang==='en'?' and ':' dan ');
+    blendHtml=`<div class="blend-box">${tx.blendMsg(names)}</div>`;
+  }
+
+  const sections=tx.sections;
+  let interpHtml='';
+  const toShow=isBlend?topProfiles:[dominant];
+  toShow.forEach(k=>{
+    const ki=discInfo[k];
+    const c=ki.content[lang];
+    interpHtml+=`
+      <div style="margin-bottom:${isBlend?'2rem':'0'}">
+        ${isBlend?`<div style="font-family:'Playfair Display',serif;font-size:18px;color:${ki.color};margin-bottom:1rem">${k} — ${lang==='en'?ki.name:ki.nameBm}</div>`:''}
+        <div class="interp-section"><div class="interp-title">${sections.communication}</div><div class="interp-body">${c.communication}</div></div>
+        <div class="interp-section"><div class="interp-title">${sections.strengths}</div><div class="interp-body">${c.strengths}</div></div>
+        <div class="interp-section"><div class="interp-title">${sections.workPrefs}</div><div class="interp-body">${c.workPrefs}</div></div>
+        <div class="interp-section"><div class="interp-title">${sections.motivations}</div><div class="interp-body">${c.motivations}</div></div>
+        <div class="interp-section"><div class="interp-title">${sections.blindSpots}</div><div class="interp-body">${c.blindSpots}</div></div>
+        <div class="interp-section"><div class="interp-title">${sections.growth}</div><div class="interp-body">${c.growth}</div></div>
+        <div class="interp-section"><div class="interp-title">${sections.collab}</div><div class="interp-body">${c.collab}</div></div>
+      </div>
+    `;
+  });
+
+  const dominantName=lang==='en'?info.name:info.nameBm;
+  document.getElementById('app').innerHTML=`
+    <div class="result-header">
+      <h2>${tx.yourProfile}</h2>
+      <p>${tx.basedOn}</p>
+    </div>
+    <div class="dominant-block" style="background:${info.light}">
+      <div class="dominant-letter" style="color:${info.color}">${dominant}</div>
+      <div class="dominant-name" style="color:${info.color}">${dominantName}</div>
+      <div class="dominant-tagline" style="color:${info.color}">${info.tagline[lang]}</div>
+      <div class="dominant-desc" style="color:${info.color}">${info.content[lang].communication}</div>
+    </div>
+    <div style="font-size:13px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px">${tx.yourScores}</div>
+    <div class="scores-grid">${scoreCards}</div>
+    ${blendHtml}
+    <div style="font-size:13px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;margin-top:0.5rem">${tx.yourInsights}</div>
+    ${interpHtml}
+    <button class="retake-btn" onclick="restart()">${tx.retake}</button>
+  `;
+}
+
+function restart(){
+  onResults=false;
+  cur=0;
+  answers=Array(24).fill(null);
+  render();
+}
+render();
+</script>
+</body>
+</html>
